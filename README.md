@@ -3,12 +3,15 @@
 <div align="center">
   <img src="docs/images/app-icon.png" alt="HyperImmersive app icon" width="128" height="128" />
   <h1>HyperImmersive</h1>
-  <p><strong>Lay a charging HyperOS 4 phone on its side, and the lock screen becomes an iPhone-style StandBy.</strong></p>
+  <p><strong>An iOS StandBy-style screen for HyperOS 4, right on your lock screen</strong></p>
   <p>
     <a href="https://github.com/Lewewe/HyperImmersive/releases"><img alt="Download" src="https://img.shields.io/github/v/release/Lewewe/HyperImmersive?include_prereleases&amp;style=flat-square&amp;label=Download&amp;color=f38caf" /></a>
     <a href="https://t.me/HyperMusicCoverEnhanced"><img alt="Official Telegram group" src="https://img.shields.io/badge/Telegram-Official_group-26A5E4?style=flat-square&amp;logo=telegram" /></a>
     <a href="https://t.me/HyperMusicCoverEnhancedChannel"><img alt="Official Telegram channel" src="https://img.shields.io/badge/Telegram-Official_channel-26A5E4?style=flat-square&amp;logo=telegram" /></a>
     <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-ffaaa3?style=flat-square" /></a>
+    <a href="https://github.com/Lewewe/HyperImmersive">
+    <img src="https://img.shields.io/github/stars/Lewewe/HyperImmersive?style=for-the-badge&logo=github&label=Star&color=yellow" alt="Star on GitHub">
+    </a>
   </p>
 </div>
 
@@ -19,11 +22,11 @@
 
 | | |
 | --- | --- |
-| 🌙 **StandBy** | Comes up over the lock screen when you charge the phone on its side |
-| 🧩 **Widgets** | Clocks, a calendar and more, arranged in pages and stacks you edit right on the screen |
-| 🎵 **Music page** | Cover art and playback controls, plus the lyrics and visualizer from HyperMusicCover-Enhanced |
+| 🌙 **StandBy** | Inspired by iOS StandBy, it comes up over the lock screen when you charge the phone lying horizontally |
+| 🧩 **Widgets** | Clocks, a calendar and more, arranged in pages and stacks you can edit right on the screen |
+| 🎵 **Music page** | See the music you're playing with cover art and playback controls, plus lyrics and a visualizer powered by HMC-E |
 | 🖼️ **Artwork background** | The current song's cover, blurred, sits behind everything |
-| 🔋 **Status at a glance** | Battery, Wi-Fi and signal fold into one small glyph |
+| 🔋 **Status at a glance** | Battery, Wi-Fi and signal fold into one small glyph, keeping the screen clean |
 | 🛌 **Rest & sleep** | Dims when nobody touches it for a while, and can then turn the screen off |
 | 🚫 **No system gestures** | LSPosed keeps the system bars and edge swipes from getting in the way |
 
@@ -56,4 +59,4 @@ Alpha. It's been tested on a Xiaomi 17 Pro, so other phones may behave different
 - [Lewewe](https://github.com/Lewewe): development
 - [miuix](https://github.com/compose-miuix-ui/miuix): the back and settings icons (Apache-2.0)
 
-License: [AGPL-3.0](LICENSE)
+Support development: [Ko-fi](https://ko-fi.com/yzc26623) (international) · [Afdian](https://afdian.com/a/yzc26623) (mainland China) · License: [AGPL-3.0](LICENSE)

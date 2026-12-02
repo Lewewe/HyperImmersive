@@ -3,12 +3,15 @@
 <div align="center">
   <img src="docs/images/app-icon.png" alt="HyperImmersive 应用图标" width="128" height="128" />
   <h1>HyperImmersive</h1>
-  <p><strong>手机横放充电时，HyperOS 4 锁屏就变成 iPhone 风格的待机显示（StandBy）。</strong></p>
+  <p><strong>在 HyperOS 4 锁屏上体验 iOS StandBy 风格的待机界面</strong></p>
   <p>
     <a href="https://github.com/Lewewe/HyperImmersive/releases"><img alt="下载" src="https://img.shields.io/github/v/release/Lewewe/HyperImmersive?include_prereleases&amp;style=flat-square&amp;label=Download&amp;color=f38caf" /></a>
     <a href="https://t.me/HyperMusicCoverEnhanced"><img alt="官方 Telegram 群组" src="https://img.shields.io/badge/Telegram-Official_group-26A5E4?style=flat-square&amp;logo=telegram" /></a>
     <a href="https://t.me/HyperMusicCoverEnhancedChannel"><img alt="官方 Telegram 频道" src="https://img.shields.io/badge/Telegram-Official_channel-26A5E4?style=flat-square&amp;logo=telegram" /></a>
     <a href="LICENSE"><img alt="AGPL-3.0 许可证" src="https://img.shields.io/badge/License-AGPL--3.0-ffaaa3?style=flat-square" /></a>
+    <a href="https://github.com/Lewewe/HyperImmersive">
+    <img src="https://img.shields.io/github/stars/Lewewe/HyperImmersive?style=for-the-badge&logo=github&label=Star&color=yellow" alt="在 GitHub 上 Star">
+    </a>
   </p>
 </div>
 
@@ -19,11 +22,11 @@
 
 | | |
 | --- | --- |
-| 🌙 **StandBy** | 手机横放充电时，出现在锁屏之上 |
+| 🌙 **StandBy** | 灵感来自 iOS 待机显示，手机横放充电时出现在锁屏之上 |
 | 🧩 **小组件** | 时钟、日历等，按页面和堆叠排列，直接在屏幕上编辑 |
-| 🎵 **音乐页** | 封面和播放控制，外加来自 HyperMusicCover-Enhanced 的歌词与可视化 |
+| 🎵 **音乐页** | 封面和播放控制，让你看到正在播放的音乐，还有由 HMC-E 提供的歌词与可视化 |
 | 🖼️ **封面背景** | 当前歌曲的封面模糊后铺在背后 |
-| 🔋 **状态一览** | 电量、Wi-Fi 和信号收进一个小图标 |
+| 🔋 **状态一览** | 电量、Wi-Fi 和信号收进一个小图标，画面更简洁 |
 | 🛌 **休息与息屏** | 一段时间没人碰就会变暗，之后还能关闭屏幕 |
 | 🚫 **屏蔽系统手势** | 借助 LSPosed，系统栏和边缘手势不会来打扰 |
 
@@ -56,4 +59,4 @@ Alpha 阶段。目前只在小米 17 Pro 上测试过，其他手机可能会有
 - [Lewewe](https://github.com/Lewewe)：开发
 - [miuix](https://github.com/compose-miuix-ui/miuix)：返回和设置图标（Apache-2.0）
 
-许可证：[AGPL-3.0](LICENSE)
+支持开发：[Ko-fi](https://ko-fi.com/yzc26623)（国际）· [爱发电](https://afdian.com/a/yzc26623)（中国大陆）· 许可证：[AGPL-3.0](LICENSE)
