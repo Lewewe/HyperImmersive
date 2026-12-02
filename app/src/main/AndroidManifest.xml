@@ -36,6 +36,11 @@
             android:name=".Bridge"
             android:authorities="com.yzc26623.HyperImmersive.bridge"
             android:exported="true" />
+        <!-- Opened by HMC-E to start this process without root, see Wake. -->
+        <activity android:name=".Wake" android:exported="true"
+            android:permission="com.yzc26623.HyperImmersive.permission.MANAGE_EXTENSION"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" android:noHistory="true" />
 
         <receiver
             android:name=".BootReceiver"
