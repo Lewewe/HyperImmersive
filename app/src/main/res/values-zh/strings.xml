@@ -72,11 +72,11 @@
     <string name="city_new_york">纽约，美国</string>
     <string name="city_cupertino">库比蒂诺，美国</string>
     <string name="schema_standby">待机显示</string>
-    <string name="schema_standby_summary">充电时将手机横放即可显示待机界面</string>
+    <string name="schema_standby_summary">灵感来自 iOS 待机显示：充电时将手机横放，即可一眼看到时间、音乐与小组件</string>
     <string name="schema_preview">预览待机界面</string>
     <string name="schema_preview_summary">立即打开待机界面</string>
     <string name="schema_blur">模糊封面背景</string>
-    <string name="schema_blur_summary">播放音乐时以封面填充背景</string>
+    <string name="schema_blur_summary">播放音乐时以封面填充背景，沉浸感更强</string>
     <string name="schema_lyrics_beside">歌词时保留封面</string>
     <string name="schema_lyrics_beside_summary">打开歌词时封面仍留在屏幕上，歌词按钮移到控制按钮旁。具体样式见“歌词样式”</string>
     <string name="schema_lyrics_style">歌词样式</string>

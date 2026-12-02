@@ -73,11 +73,11 @@
     <string name="city_new_york">New York, U.S.A.</string>
     <string name="city_cupertino">Cupertino, U.S.A.</string>
     <string name="schema_standby">StandBy</string>
-    <string name="schema_standby_summary">Turn the phone on its side while it charges to show StandBy</string>
+    <string name="schema_standby_summary">Inspired by iOS StandBy: turn the phone on its side while it charges to see the time, your music and widgets at a glance</string>
     <string name="schema_preview">Preview StandBy</string>
     <string name="schema_preview_summary">Open StandBy now</string>
     <string name="schema_blur">Blurred artwork background</string>
-    <string name="schema_blur_summary">While music plays, its cover fills the background</string>
+    <string name="schema_blur_summary">While music plays, its cover fills the background for a more immersive look</string>
     <string name="schema_lyrics_beside">Keep the cover with the lyrics</string>
     <string name="schema_lyrics_beside_summary">The cover stays on screen while the lyrics are open and the lyrics button moves down to the controls. Pick how in Lyrics style</string>
     <string name="schema_lyrics_style">Lyrics style</string>
