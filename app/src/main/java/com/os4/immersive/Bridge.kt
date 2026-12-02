@@ -21,6 +21,7 @@ import android.util.Log
  * - `query`: its state, see [state]; also starts the watcher if it should be running.
  * - `configure`: any of `enabled` (the watcher), `blurBackdrop`, `idleSeconds`, `offSeconds`; returns the state.
  * - `preview`: StandBy now, whatever the phone is doing.
+ * - `schema`: the settings page HMC-E draws, see [Schema]; `locale` in the extras picks its language.
  */
 class Bridge : ContentProvider() {
     override fun onCreate() = true
@@ -50,6 +51,7 @@ class Bridge : ContentProvider() {
                 }
             }
             "preview" -> preview(c)
+            "schema" -> return Schema.build(c, extras?.getString("locale"))
             "requestScopes" -> ScopeRequester.requestScope()
             // After an install nothing has started the watcher yet, and the boot receiver may not fire.
             "query" -> if (!StandbyService.running) watch(c)
