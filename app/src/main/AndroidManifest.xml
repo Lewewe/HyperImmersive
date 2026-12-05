@@ -23,6 +23,7 @@
     <queries>
         <package android:name="com.android.systemui" />
         <package android:name="com.yzc26623.HyperMusicCoverEnhanced" />
+        <package android:name="top.yzc26623.HMCEnhanced" />
     </queries>
 
     <application

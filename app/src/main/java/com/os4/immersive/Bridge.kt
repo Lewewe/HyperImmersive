@@ -30,14 +30,9 @@ class Bridge : ContentProvider() {
         val c = context ?: return null
         val uid = Binder.getCallingUid()
         if (method == "wake" && uid == 0) return Bundle()
-        if (uid >= android.os.Process.FIRST_APPLICATION_UID &&
-            c.checkCallingPermission(MANAGE_EXTENSION) == PackageManager.PERMISSION_GRANTED) {
-            Prefs.rememberHostUid(c, uid)
-        } else {
-            val caller = runCatching { callingPackage }.getOrNull()
-            if (caller != HMC || c.packageManager.checkSignatures(caller, c.packageName) !=
-                PackageManager.SIGNATURE_MATCH) return null
-        }
+        val caller = c.packageManager.getPackagesForUid(uid)?.firstOrNull { it in HOSTS } ?: return null
+        if (c.packageManager.checkSignatures(caller, c.packageName) != PackageManager.SIGNATURE_MATCH) return null
+        Prefs.rememberHostUid(c, uid)
         when (method) {
             "configure" -> extras?.let { e ->
                 if (e.containsKey("blurBackdrop")) Prefs.setBlurBackdrop(c, e.getBoolean("blurBackdrop"))
@@ -131,7 +126,7 @@ class Bridge : ContentProvider() {
     override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
 
     companion object {
-        private const val HMC = "com.yzc26623.HyperMusicCoverEnhanced"
+        private val HOSTS = setOf("com.yzc26623.HyperMusicCoverEnhanced", "top.yzc26623.HMCEnhanced")
         private const val MANAGE_EXTENSION = "com.yzc26623.HyperImmersive.permission.MANAGE_EXTENSION"
         private const val PREVIEW_ANCHOR_MS = 200L
         private const val HOOK_ANSWER_MS = 1_500L
@@ -140,12 +135,7 @@ class Bridge : ContentProvider() {
         fun hmcReady(c: Context): Boolean {
             val identity = Binder.clearCallingIdentity()
             try {
-                // HyperOS can hide the host's package name from the extension even after valid IPC.
-                val uid = Prefs.hostUid(c)
-                if (uid >= android.os.Process.FIRST_APPLICATION_UID &&
-                    c.checkPermission(MANAGE_EXTENSION, -1, uid) == PackageManager.PERMISSION_GRANTED) return true
-                val signature = c.packageManager.checkSignatures(HMC, c.packageName)
-                return signature == PackageManager.SIGNATURE_MATCH
+                return HOSTS.any { c.packageManager.checkSignatures(it, c.packageName) == PackageManager.SIGNATURE_MATCH }
             } catch (e: RuntimeException) {
                 Log.w("HyperImmersive", "HMC-E signature check failed", e)
                 return false
