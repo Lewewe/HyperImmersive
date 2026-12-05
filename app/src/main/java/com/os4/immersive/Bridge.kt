@@ -30,8 +30,12 @@ class Bridge : ContentProvider() {
         val c = context ?: return null
         val uid = Binder.getCallingUid()
         if (method == "wake" && uid == 0) return Bundle()
-        val caller = c.packageManager.getPackagesForUid(uid)?.firstOrNull { it in HOSTS } ?: return null
-        if (c.packageManager.checkSignatures(caller, c.packageName) != PackageManager.SIGNATURE_MATCH) return null
+        // HyperOS can hide a signed host from package lookups during cross-app IPC.
+        if (!(uid >= android.os.Process.FIRST_APPLICATION_UID &&
+                c.checkCallingPermission(MANAGE_EXTENSION) == PackageManager.PERMISSION_GRANTED)) {
+            val caller = c.packageManager.getPackagesForUid(uid)?.firstOrNull { it in HOSTS } ?: return null
+            if (c.packageManager.checkSignatures(caller, c.packageName) != PackageManager.SIGNATURE_MATCH) return null
+        }
         Prefs.rememberHostUid(c, uid)
         when (method) {
             "configure" -> extras?.let { e ->
@@ -135,6 +139,9 @@ class Bridge : ContentProvider() {
         fun hmcReady(c: Context): Boolean {
             val identity = Binder.clearCallingIdentity()
             try {
+                val uid = Prefs.hostUid(c)
+                if (uid >= android.os.Process.FIRST_APPLICATION_UID &&
+                    c.checkPermission(MANAGE_EXTENSION, -1, uid) == PackageManager.PERMISSION_GRANTED) return true
                 return HOSTS.any { c.packageManager.checkSignatures(it, c.packageName) == PackageManager.SIGNATURE_MATCH }
             } catch (e: RuntimeException) {
                 Log.w("HyperImmersive", "HMC-E signature check failed", e)
