@@ -457,8 +457,8 @@ class PhotoChooser(context: Context, private val aspect: Float, private val onDo
 
         private fun clamp() {
             val b = bitmap ?: return
-            tx = tx.coerceIn(frame.right - b.width * s, frame.left)
-            ty = ty.coerceIn(frame.bottom - b.height * s, frame.top)
+            tx = clampPhotoOffset(tx, frame.left, frame.right, b.width * s)
+            ty = clampPhotoOffset(ty, frame.top, frame.bottom, b.height * s)
             invalidate()
         }
 
@@ -531,4 +531,9 @@ class PhotoChooser(context: Context, private val aspect: Float, private val onDo
         const val THUMBS_KEPT = 120
         const val MAX_ZOOM = 5f
     }
+}
+
+internal fun clampPhotoOffset(offset: Float, frameStart: Float, frameEnd: Float, imageSize: Float): Float {
+    // A just-fitting image can round a fraction of a pixel smaller than its frame.
+    return offset.coerceIn(minOf(frameEnd - imageSize, frameStart), frameStart)
 }
