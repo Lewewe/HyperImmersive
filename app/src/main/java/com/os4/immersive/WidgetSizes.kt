@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Lewewe (HyperImmersive, https://github.com/Lewewe/HyperImmersive)
 package com.os4.immersive
 
 /** The two sizes a StandBy slot takes - 2x2 and 4x2 home screen cells. */
