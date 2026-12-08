@@ -56,8 +56,8 @@ class StandbyView(context: Context) : View(context) {
     private val status = StatusCluster(dens, resources, { wake(it) }, { invalidate() })
     private val volume = VolumeBar(dens) { wake(it, user = true) }
 
-    fun setStatus(cell: Int, wifi: Int, level: Float, isCharging: Boolean) =
-        status.setStatus(cell, wifi, level, isCharging)
+    fun setStatus(cell: Int, wifi: Int, level: Float, isCharging: Boolean, noSim: Boolean) =
+        status.setStatus(cell, wifi, level, isCharging, noSim)
 
     /** The volume changed to [level] (0 to 1); [push] is +1 or -1 when pressed past that end. */
     fun showVolume(level: Float, push: Int) = volume.show(level, push)
@@ -71,6 +71,8 @@ class StandbyView(context: Context) : View(context) {
     var onSlotTap: ((String) -> Unit)? = null
     /** Three taps on the status glyph: leave StandBy, whatever the lock screen says. */
     var onExit: (() -> Unit)? = null
+    /** The tablet's way out was tapped: StandBy closes at once. */
+    var onQuit: (() -> Unit)? = null
     /** The widget showing in a slot's stack is to go. */
     var onRemoveWidget: ((String) -> Unit)? = null
     /** A slot's widgets dropped on another slot: stacked onto its own, or moved into it empty. */
@@ -362,6 +364,15 @@ class StandbyView(context: Context) : View(context) {
     }
 
     private fun onPageTouch(e: MotionEvent): Boolean {
+        if (quitPressed || upright && ov < 0.05f && e.actionMasked == MotionEvent.ACTION_DOWN && quitHit(e.x, e.y)) {
+            quitPressed = e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL
+            if (e.actionMasked == MotionEvent.ACTION_UP && quitHit(e.x, e.y)) {
+                performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                onQuit?.invoke()
+            }
+            invalidate()
+            return true
+        }
         if (statusPressed || e.actionMasked == MotionEvent.ACTION_DOWN && status.hit(e.x, e.y)) {
             statusTouch(e)
             return true
@@ -1440,6 +1451,30 @@ class StandbyView(context: Context) : View(context) {
     private fun backR() = BACK_R_DP * dens * (0.7f + 0.3f * ov) * (if (ovBackPressed) 0.92f else 1f)
     private fun backHit(x: Float, y: Float) = hypot(x - backX(), y - backY()) < (BACK_R_DP + 8f) * dens
 
+    /**
+     * The tablet's way out, where the overview's way back stands: over the lock screen the
+     * back gesture is off ([EdgeLock]), and a StandBy opened by hand has no other.
+     */
+    private var quitPressed = false
+    private fun quitHit(x: Float, y: Float) = hypot(x - backX(), y - backY()) < (BACK_R_DP + 8f) * dens
+
+    private fun drawQuit(c: Canvas, a: Float) {
+        if (a <= 0f) return
+        val x = backX()
+        val y = backY()
+        val r = BACK_R_DP * dens * (if (quitPressed) 0.92f else 1f)
+        fill.color = Color.argb((GLASS_ALPHA * a).toInt(), 255, 255, 255)
+        c.drawCircle(x, y, r, fill)
+        stroke.color = Color.argb((GLASS_EDGE_ALPHA * a).toInt(), 255, 255, 255)
+        stroke.strokeWidth = 0.75f * dens
+        c.drawCircle(x, y, r - 0.375f * dens, stroke)
+        stroke.color = Color.argb((255 * a).toInt(), 255, 255, 255)
+        stroke.strokeWidth = 2f * dens
+        val arm = r * 0.3f
+        c.drawLine(x - arm, y - arm, x + arm, y + arm, stroke)
+        c.drawLine(x - arm, y + arm, x + arm, y - arm, stroke)
+    }
+
     /** Every widget's look, light or dark, under the way back; lit up while they are light. */
     private fun lookY() = LOOK_TOP_DP * dens
     private fun lookR() = BACK_R_DP * dens * (0.7f + 0.3f * ov) * (if (ovLookPressed) 0.92f else 1f)
@@ -1781,6 +1816,7 @@ class StandbyView(context: Context) : View(context) {
         volume.draw(c, w)
         // Top right whichever way the phone lies, as on iPhone; the camera is mid-side, clear of it.
         status.draw(c, w, shown.coerceIn(0f, 1f), true)
+        if (upright) drawQuit(c, shown.coerceIn(0f, 1f) * (1f - ov))
         c.restore()
     }
 

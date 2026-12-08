@@ -44,13 +44,15 @@ class StatusCluster(private val dens: Float, private val res: android.content.re
     private var wifiLevel = -1
     private var battery = 1f
     private var charging = false
+    private var noSim = false
     private var statusAt = 0L
     private var statusIn = false
     private var statusFrom = 0f
     private val statusArc = RectF()
     private val statusRect = RectF()
 
-    fun setStatus(cell: Int, wifi: Int, level: Float, isCharging: Boolean) {
+    fun setStatus(cell: Int, wifi: Int, level: Float, isCharging: Boolean, sim: Boolean) {
+        noSim = sim
         cellLevel = cell
         wifiLevel = wifi
         battery = level
@@ -235,8 +237,10 @@ class StatusCluster(private val dens: Float, private val res: android.content.re
             else -> Color.WHITE
         }
         val lit = Color.argb((255 * alpha).toInt(), Color.red(tint), Color.green(tint), Color.blue(tint))
-        val start = STATUS_GAP_FROM + STATUS_GAP
-        val span = 360f - STATUS_GAP
+        // Without a SIM there are no dots for the open bottom: the ring closes, from the bottom.
+        val open = if (noSim) 0f else STATUS_GAP
+        val start = STATUS_GAP_FROM + (STATUS_GAP + open) / 2f
+        val span = 360f - open
         // The battery: first it shrinks to a dot on its way to the arc's start...
         val shrink = ease((m / 0.4f).coerceIn(0f, 1f))
         if (m < 0.4f) {

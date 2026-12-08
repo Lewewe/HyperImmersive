@@ -58,6 +58,7 @@ class StandbyActivity : Activity() {
             StandbyService.hold(this)
             leave()
         }
+        view.onQuit = ::goAway
         view.onMenu = { key, box -> if (key == null || box == null) menu?.close() else showMenu(key, box) }
         view.stackInfo = { key -> stackCount[key]?.let { (stackIndex[key] ?: 0).coerceIn(0, it - 1) to it } }
         view.stackPosOf = { stackPos[it] }
@@ -184,7 +185,11 @@ class StandbyActivity : Activity() {
     private var level = 1f
     private var charging = false
 
-    private fun pushStatus() = runOnUiThread { view.setStatus(cell, wifi, level, charging) }
+    /** No SIM in the phone (or no phone in it at all): nothing to show signal for. */
+    private val noSim get() = !packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEPHONY) ||
+        getSystemService(android.telephony.TelephonyManager::class.java).simState == android.telephony.TelephonyManager.SIM_STATE_ABSENT
+
+    private fun pushStatus() = runOnUiThread { view.setStatus(cell, wifi, level, charging, noSim) }
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -516,7 +521,7 @@ class StandbyActivity : Activity() {
             }
             true
         }
-        overlay.layoutParams = android.widget.FrameLayout.LayoutParams(root.height, root.width)
+        overlay.layoutParams = android.widget.FrameLayout.LayoutParams(pageW, pageH)
         manager = overlay
         root.addView(overlay)
         turn(overlay)
@@ -605,7 +610,7 @@ class StandbyActivity : Activity() {
             picker = null
         })
         // Laid out landscape, the page's own width and height, and turned onto the screen.
-        p.layoutParams = android.widget.FrameLayout.LayoutParams(root.height, root.width)
+        p.layoutParams = android.widget.FrameLayout.LayoutParams(pageW, pageH)
         picker = p
         root.addView(p)
         turn(p)
@@ -615,7 +620,7 @@ class StandbyActivity : Activity() {
     private fun showMenu(key: String, box: android.graphics.RectF) {
         menu?.let { root.removeView(it) }
         lateinit var m: WidgetMenu
-        m = WidgetMenu(this, box, root.height, root.width,
+        m = WidgetMenu(this, box, pageW, pageH,
             onChange = { pick(key, replace = true) },
             onRemove = { removeShown(key) },
             onBoxTap = { manageStack(key, box) },
@@ -634,7 +639,7 @@ class StandbyActivity : Activity() {
                     loadWidgets()
                 }
             } })
-        m.layoutParams = android.widget.FrameLayout.LayoutParams(root.height, root.width)
+        m.layoutParams = android.widget.FrameLayout.LayoutParams(pageW, pageH)
         menu = m
         root.addView(m)
         turn(m)
@@ -668,7 +673,7 @@ class StandbyActivity : Activity() {
                 settings = null
                 view.closeMenu()
             })
-        s.layoutParams = android.widget.FrameLayout.LayoutParams(root.height, root.width)
+        s.layoutParams = android.widget.FrameLayout.LayoutParams(pageW, pageH)
         settings = s
         menu?.close()
         root.addView(s)
@@ -683,6 +688,10 @@ class StandbyActivity : Activity() {
         Prefs.setStack(this, key, ids)
         loadWidgets()
     }
+
+    /** The page's size: the screen turned on its side, or on a tablet the screen as it stands. */
+    private val pageW get() = if (StandbyService.tablet) root.width else root.height
+    private val pageH get() = if (StandbyService.tablet) root.height else root.width
 
     /** [v], laid out in page coordinates, put where the page is: as the hosted widgets are. */
     private fun turn(v: android.view.View) {
@@ -705,7 +714,7 @@ class StandbyActivity : Activity() {
             chooser = null
         })
         // Laid out landscape, the page's own width and height, and turned onto the screen.
-        p.layoutParams = android.widget.FrameLayout.LayoutParams(root.height, root.width)
+        p.layoutParams = android.widget.FrameLayout.LayoutParams(pageW, pageH)
         chooser = p
         root.addView(p)
         turn(p)
