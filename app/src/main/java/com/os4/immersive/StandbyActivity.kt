@@ -58,7 +58,6 @@ class StandbyActivity : Activity() {
             StandbyService.hold(this)
             leave()
         }
-        view.onQuit = ::goAway
         view.onMenu = { key, box -> if (key == null || box == null) menu?.close() else showMenu(key, box) }
         view.stackInfo = { key -> stackCount[key]?.let { (stackIndex[key] ?: 0).coerceIn(0, it - 1) to it } }
         view.stackPosOf = { stackPos[it] }

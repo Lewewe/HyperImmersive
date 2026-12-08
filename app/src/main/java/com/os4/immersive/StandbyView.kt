@@ -69,10 +69,8 @@ class StandbyView(context: Context) : View(context) {
 
     /** An empty slot was tapped: the activity picks a widget for it. */
     var onSlotTap: ((String) -> Unit)? = null
-    /** Three taps on the status glyph: leave StandBy, whatever the lock screen says. */
+    /** Three taps on the status glyph, or the tablet's way out: leave StandBy, whatever the lock screen says. */
     var onExit: (() -> Unit)? = null
-    /** The tablet's way out was tapped: StandBy closes at once. */
-    var onQuit: (() -> Unit)? = null
     /** The widget showing in a slot's stack is to go. */
     var onRemoveWidget: ((String) -> Unit)? = null
     /** A slot's widgets dropped on another slot: stacked onto its own, or moved into it empty. */
@@ -368,7 +366,7 @@ class StandbyView(context: Context) : View(context) {
             quitPressed = e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL
             if (e.actionMasked == MotionEvent.ACTION_UP && quitHit(e.x, e.y)) {
                 performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                onQuit?.invoke()
+                onExit?.invoke()
             }
             invalidate()
             return true
