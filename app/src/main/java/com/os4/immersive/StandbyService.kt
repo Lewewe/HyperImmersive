@@ -93,7 +93,8 @@ class StandbyService : Service(), SensorEventListener {
     }
 
     private fun updateListening() {
-        val want = charging && accel != null
+        // A tablet never opens StandBy by itself: only HMC-E's button on the media card opens it.
+        val want = charging && accel != null && !tablet
         if (want == listening) return
         listening = want
         if (want) {
@@ -231,6 +232,15 @@ class StandbyService : Service(), SensorEventListener {
         @Volatile var running = false
         /** StandBy was sent away: its emergency way out, the power key, its turn-off delay; see onSensorChanged. */
         @Volatile var heldOff = false
+
+        /** As the device itself says, the way HMC-E decides its Tablet exclusive page. */
+        val tablet: Boolean by lazy {
+            runCatching {
+                @Suppress("PrivateApi")
+                val get = Class.forName("android.os.SystemProperties").getMethod("get", String::class.java, String::class.java)
+                (get.invoke(null, "ro.build.characteristics", "") as String).contains("tablet")
+            }.getOrDefault(false)
+        }
 
         /** Kept across a restart of the watcher, which would otherwise bring StandBy straight back. */
         fun hold(c: Context) {
