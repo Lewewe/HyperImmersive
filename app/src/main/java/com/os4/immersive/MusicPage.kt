@@ -16,6 +16,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.view.animation.PathInterpolator
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * StandBy's first page: the music. For now the artwork and how it moves.
@@ -287,6 +288,20 @@ class MusicPage(private val context: android.content.Context, private val dens: 
      */
     fun draw(c: Canvas, w: Float, h: Float, enter: Float) {
         if (enter <= 0f) return
+        // The layout is sized from h for a phone's ~2.2:1 page; on a squarer one (a tablet's
+        // ~1.41:1) it is laid out in a 2:1 band across the middle, or the title has no room.
+        val band = min(h, w / 2f)
+        bandTop = (h - band) / 2f
+        c.save()
+        c.translate(0f, bandTop)
+        drawBand(c, w, band, enter)
+        c.restore()
+    }
+
+    /** Where [draw]'s band starts: touches are taken into it. */
+    private var bandTop = 0f
+
+    private fun drawBand(c: Canvas, w: Float, h: Float, enter: Float) {
         stepLyrics()
         val side = h * 0.70f
         // The same gap to the left edge as above and below the cover.
@@ -566,8 +581,9 @@ class MusicPage(private val context: android.content.Context, private val dens: 
     }
 
     /** A finger down on the bar (with some slack around it) starts a scrub. */
-    fun scrubStart(x: Float, y: Float): Boolean {
+    fun scrubStart(x: Float, y0: Float): Boolean {
         if (bar.isEmpty) return false
+        val y = y0 - bandTop
         // The open column style brings the controls up close under the bar: no slack over them.
         val slackY = bar.height() * (1f - colOpen())
         if (y < bar.top - slackY || y > bar.bottom + slackY ||
@@ -654,7 +670,7 @@ class MusicPage(private val context: android.content.Context, private val dens: 
     }
 
     /** Which button is under a page point, or -1. */
-    fun buttonAt(x: Float, y: Float) = buttons.indexOfFirst { it.contains(x, y) }
+    fun buttonAt(x: Float, y: Float) = buttons.indexOfFirst { it.contains(x, y - bandTop) }
 
     fun press(i: Int) { pressed = i; invalidate() }
 
