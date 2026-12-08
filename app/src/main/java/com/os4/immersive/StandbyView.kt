@@ -165,7 +165,12 @@ class StandbyView(context: Context) : View(context) {
      * is up: +1 when the device's right edge is (accelerometer x positive), -1 for the left.
      */
     private var side = 1
-    private var angle = 90f
+    /**
+     * A tablet's window turns with the device instead (the activity asks for sensor landscape),
+     * so its page is the window, upright, and [setSide] has nothing to do.
+     */
+    private val upright = StandbyService.tablet
+    private var angle = if (upright) 0f else 90f
     private var turnAnim: ValueAnimator? = null
     private val toScreen = Matrix()
     private val toPage = Matrix()
@@ -195,7 +200,7 @@ class StandbyView(context: Context) : View(context) {
 
     fun setSide(s: Int, animate: Boolean) {
         // The sensor repeats the side many times a second; restarting the turn each time drags it out.
-        if (s == side) return
+        if (upright || s == side) return
         side = s
         val target = 90f * s
         turnAnim?.cancel()
@@ -218,8 +223,8 @@ class StandbyView(context: Context) : View(context) {
     }
 
     /** The page's own size: the screen's, turned. */
-    private val pageW get() = height.toFloat()
-    private val pageH get() = width.toFloat()
+    private val pageW get() = (if (upright) width else height).toFloat()
+    private val pageH get() = (if (upright) height else width).toFloat()
 
     private fun updateMatrix() {
         toScreen.reset()

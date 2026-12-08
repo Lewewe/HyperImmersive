@@ -27,6 +27,8 @@ class StandbyActivity : Activity() {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
+        // A tablet's lock screen turns, so StandBy is a real landscape window there.
+        if (StandbyService.tablet) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode =
@@ -129,7 +131,7 @@ class StandbyActivity : Activity() {
         view.offAfterMs = Prefs.offSeconds(this) * 1000L
         view.wake()
         val sm = getSystemService(android.hardware.SensorManager::class.java)
-        sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)?.let {
+        if (!StandbyService.tablet) sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)?.let {
             sm.registerListener(sideListener, it, android.hardware.SensorManager.SENSOR_DELAY_UI)
         }
     }
