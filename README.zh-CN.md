@@ -23,6 +23,7 @@
 | | |
 | --- | --- |
 | 🌙 **StandBy** | 灵感来自 iOS 待机显示，手机横放充电时出现在锁屏之上 |
+| 📟 **平板** *（Alpha）* | 真正的横屏待机显示，铺满整个屏幕。它不会自动打开：点 HMC-E 放在锁屏媒体卡片上的 HyperImmersive 按钮进入，状态圆环下方的 X 可以退出 |
 | 🧩 **小组件** | 时钟、日历等，按页面和堆叠排列，直接在屏幕上编辑 |
 | 🎵 **音乐页** | 封面和播放控制，让你看到正在播放的音乐，还有由 HMC-E 提供的歌词与可视化 |
 | 🖼️ **封面背景** | 当前歌曲的封面模糊后铺在背后 |
@@ -38,7 +39,7 @@
 2. 点击 **Request hook permissions**，在 LSPosed 中启用 HyperImmersive，作用域包含系统界面。
 3. 点击 **Restart hooks to finish setup**。
 4. 打开 **HyperImmersive**，点击 **Grant permissions (root)**。
-5. 锁屏后插上充电器，把手机横放。想马上看效果，也可以点击 **Preview StandBy**。
+5. 锁屏后插上充电器，把手机横放。想马上看效果，也可以点击 **Preview StandBy**。平板上请在 HMC-E 的 **平板专属** 设置里打开 **HyperImmersive 按钮**，然后在锁屏上点它。
 
 应用没有桌面图标。所有设置都在 HyperMusicCover-Enhanced 里，**Uninstall HyperImmersive** 也在那儿。
 
@@ -52,7 +53,7 @@
 
 ## 状态
 
-Alpha 阶段。目前只在小米 17 Pro 上测试过，其他手机可能会有差异。
+Alpha 阶段。目前在小米 17 Pro 上测试过，平板部分在 OnePlus Pad 2 上测试过，其他设备可能会有差异。
 
 ## 致谢
 
