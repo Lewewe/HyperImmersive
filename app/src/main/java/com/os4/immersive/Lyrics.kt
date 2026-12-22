@@ -29,10 +29,10 @@ object HmcLyrics {
     /**
      * HMC-E's lyric settings: text size (sp) and weight, alignment (0 left, 1 centre, 2 right),
      * depth blur in % of its default, the alive effects mode (0 off .. 3 eye candy), and Gentle
-     * lyric flow.
+     * lyric flow, and Xiaomi Immersive Lyrics ([xil]).
      */
     class Look(val sizeSp: Float, val weight: Int, val align: Int, val depthBlur: Int, val aliveFx: Int,
-               val groups: Boolean = false)
+               val groups: Boolean = false, val xil: Boolean = false)
 
     @Volatile var lines: List<Line> = emptyList()
         private set

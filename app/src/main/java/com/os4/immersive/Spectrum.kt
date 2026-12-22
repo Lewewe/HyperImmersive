@@ -85,7 +85,9 @@ object Spectrum {
                 }
                 // Gentle lyric flow comes after the lines; an HMC-E from before it sends none.
                 val groups = data.dataAvail() >= 4 && data.readInt() != 0
-                val look = HmcLyrics.Look(sizeSp, weight, align, depthBlur, aliveFx, groups)
+                // Then Xiaomi Immersive Lyrics (HMC-E's "hypergradient"); off from an HMC-E without it.
+                val xil = data.dataAvail() >= 4 && data.readInt() != 0
+                val look = HmcLyrics.Look(sizeSp, weight, align, depthBlur, aliveFx, groups, xil)
                 main.post { HmcLyrics.set(lines, look, pkg, title) }
                 return true
             }

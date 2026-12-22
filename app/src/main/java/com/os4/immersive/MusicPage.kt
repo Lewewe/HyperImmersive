@@ -292,6 +292,9 @@ class MusicPage(private val context: android.content.Context, private val dens: 
         // ~1.41:1) it is laid out in a 2:1 band across the middle, or the title has no room.
         val band = min(h, w / 2f)
         bandTop = (h - band) / 2f
+        // The backdrop fills the whole page, in the band's coordinates: XIL's glass samples it there.
+        flow.page.set(0f, -bandTop, w, h - bandTop)
+        flow.backdropArt = Prefs.blurBackdrop(context)
         c.save()
         c.translate(0f, bandTop)
         drawBand(c, w, band, enter)
