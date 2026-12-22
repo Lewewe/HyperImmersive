@@ -20,8 +20,8 @@ android {
         applicationId = "com.yzc26623.HyperImmersive"
         minSdk = 35
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.4.0-beta"
+        versionCode = 13
+        versionName = "0.4.1-beta"
     }
     signingConfigs {
         if (releaseStorePath != null) {

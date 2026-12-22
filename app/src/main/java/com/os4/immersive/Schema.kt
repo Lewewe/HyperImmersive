@@ -26,8 +26,10 @@ internal object Schema {
             if (requires.isNotEmpty()) putStringArray("requires", arrayOf(*requires))
             extra()
         }
-        fun group(title: Int?, vararg items: Bundle) = Bundle().apply {
+        // A group with a tab sits in that tab (HMC-E groups them by label); older HMC-E ignores it.
+        fun group(title: Int?, vararg items: Bundle, tab: Int? = null) = Bundle().apply {
             title?.let { putString("title", c.getString(it)) }
+            tab?.let { putString("tab", c.getString(it)) }
             putParcelableArrayList("items", arrayListOf(*items))
         }
         fun time(key: String, title: Int, summary: Int, max: Int) =
@@ -42,25 +44,29 @@ internal object Schema {
                 item("action", null, R.string.schema_preview, R.string.schema_preview_summary) {
                     putString("method", "preview")
                 }),
-            group(R.string.schema_group_appearance,
-                item("switch", "blurBackdrop", R.string.schema_blur, R.string.schema_blur_summary, "enabled"),
+            group(null, tab = R.string.schema_group_appearance,
+                items = arrayOf(item("switch", "blurBackdrop", R.string.schema_blur, R.string.schema_blur_summary, "enabled"))),
+            group(null, tab = R.string.schema_group_appearance, items = arrayOf(
                 item("switch", "gradientBackground", R.string.schema_gradient, R.string.schema_gradient_summary, "enabled", "blurBackdrop"),
                 item("choice", "gradientStyle", R.string.schema_gradient_style, null, "enabled", "blurBackdrop", "gradientBackground") {
                     putStringArrayList("choices", arrayListOf(c.getString(R.string.schema_gradient_regions),
                         c.getString(R.string.schema_gradient_mesh)))
-                }),
-            group(R.string.schema_group_lyrics,
+                })),
+            // Xiaomi Immersive Lyrics first, on its own.
+            group(null, tab = R.string.schema_group_lyrics,
+                items = arrayOf(item("switch", "xil", R.string.schema_xil, R.string.schema_xil_summary, "enabled"))),
+            group(null, tab = R.string.schema_group_lyrics,
+                items = arrayOf(item("switch", "hdr", R.string.schema_hdr, R.string.schema_hdr_summary, "enabled"))),
+            group(null, tab = R.string.schema_group_lyrics, items = arrayOf(
                 item("switch", "lyricsBeside", R.string.schema_lyrics_beside, R.string.schema_lyrics_beside_summary, "enabled"),
                 // Which way the lyric opens beside the cover; greyed out until that switch is on.
                 item("choice", "lyricsStyle", R.string.schema_lyrics_style, null, "enabled", "lyricsBeside") {
                     putStringArrayList("choices", arrayListOf(c.getString(R.string.schema_lyrics_style_thumb),
                         c.getString(R.string.schema_lyrics_style_column)))
-                },
-                item("switch", "xil", R.string.schema_xil, R.string.schema_xil_summary, "enabled"),
-                item("switch", "hdr", R.string.schema_hdr, R.string.schema_hdr_summary, "enabled")),
-            group(R.string.schema_group_timing,
+                })),
+            group(null, tab = R.string.schema_group_timing, items = arrayOf(
                 time("idleSeconds", R.string.schema_idle, R.string.schema_idle_summary, 3600),
-                time("offSeconds", R.string.schema_off, R.string.schema_off_summary, 86_400)),
+                time("offSeconds", R.string.schema_off, R.string.schema_off_summary, 86_400))),
         )
         return Bundle().apply { putParcelableArrayList("groups", groups) }
     }
