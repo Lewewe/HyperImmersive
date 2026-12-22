@@ -558,7 +558,7 @@ class LyricsFlow(private val dens: Float) {
                 if (gain > 1.001f) {
                     val hi = hdrColor(rowLitA, gain)
                     if (!rowX.isNaN()) paint.shader = LinearGradient(rowX - rowFeather, 0f, rowX + rowFeather, 0f,
-                        hi, Color.pack(1f, 1f, 1f, rowDimA.coerceIn(0f, 1f)), Shader.TileMode.CLAMP)
+                        hi, Color.pack(1f, 1f, 1f, rowDimA.coerceIn(0f, 1f), EXTENDED), Shader.TileMode.CLAMP)
                     else if (rowSung) paint.setColor(hi)
                 }
                 c.drawTextRun(text, cs, cEnd, rs, re, x0, baseline - lift, false, paint)

@@ -82,6 +82,11 @@
     <string name="schema_lyrics_style">歌词样式</string>
     <string name="schema_lyrics_style_thumb">封面缩入按钮</string>
     <string name="schema_lyrics_style_column">歌词在右侧栏</string>
+    <string name="schema_gradient">流动背景色彩</string>
+    <string name="schema_gradient_summary">像 HMC-E 一样，封面的颜色在模糊封面背景上缓缓流动</string>
+    <string name="schema_gradient_style">色彩样式</string>
+    <string name="schema_gradient_regions">渐变</string>
+    <string name="schema_gradient_mesh">网格渐变</string>
     <string name="schema_xil">小米沉浸歌词</string>
     <string name="schema_xil_summary">歌词换成小米背屏的样子：MiSans 520，字像从一块映出背后颜色的玻璃里刻出来</string>
     <string name="schema_hdr">HDR 高光</string>

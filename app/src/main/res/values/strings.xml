@@ -83,6 +83,11 @@
     <string name="schema_lyrics_style">Lyrics style</string>
     <string name="schema_lyrics_style_thumb">Cover into the button</string>
     <string name="schema_lyrics_style_column">Lyrics in the column</string>
+    <string name="schema_gradient">Moving background colours</string>
+    <string name="schema_gradient_summary">HMC-E\'s colours from the cover drift slowly over the blurred artwork background</string>
+    <string name="schema_gradient_style">Colour style</string>
+    <string name="schema_gradient_regions">Gradient</string>
+    <string name="schema_gradient_mesh">Mesh gradient</string>
     <string name="schema_xil">Xiaomi Immersive Lyrics</string>
     <string name="schema_xil_summary">The lyrics take the look of Xiaomi\'s rear screen: MiSans 520, and words cut out of a glass that reflects the colours behind them</string>
     <string name="schema_hdr">HDR highlight</string>

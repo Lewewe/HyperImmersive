@@ -44,6 +44,7 @@ class BackdropView(context: Context) : View(context) {
 
     /** Showing HMC-E's composed backdrop rather than blurring the cover here. */
     private var fromHmc = false
+    private var gradient: GradientBackdrop? = null
 
     private val ownLook: RenderEffect by lazy {
         // One blur for the whole layer: cheap, on the GPU, and wide enough that the art reads as
@@ -159,6 +160,17 @@ class BackdropView(context: Context) : View(context) {
         c.concat(pageMatrix)
         if (out != null) draw(c, out, outAlpha, pageW, pageH)
         if (cur != null) draw(c, cur, curAlpha, pageW, pageH)
+        // HMC-E's moving cover colours over it, from the raw cover (its backdrop may hold them already).
+        val now = android.os.SystemClock.uptimeMillis()
+        val on = Prefs.gradient(context) && cur != null
+        if (on || gradient != null) {
+            val g = gradient ?: GradientBackdrop().also { gradient = it }
+            val idle = burnIn > 0f
+            if (g.draw(c, pageW, pageH, MediaArt.art, on, now, !idle, Prefs.gradientStyle(context))) {
+                if (g.transitioning) postInvalidateOnAnimation()
+                else if (!idle) postInvalidateDelayed(GRADIENT_FRAME_MS)
+            } else g.pause()
+        }
         c.restore()
         // HMC-E's backdrop carries the lock screen's own shade.
         if (!fromHmc) {
@@ -184,5 +196,7 @@ class BackdropView(context: Context) : View(context) {
         private const val DIM_ALPHA = 90
         private const val BURN_IN_DIM = 0.8f
         private const val HIDE_DELAY_MS = 1500L
+        /** The gradient moves at 30 frames a second, as WallpaperGlow's does. */
+        private const val GRADIENT_FRAME_MS = 33L
     }
 }

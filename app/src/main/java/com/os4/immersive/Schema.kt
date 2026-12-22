@@ -43,7 +43,12 @@ internal object Schema {
                     putString("method", "preview")
                 }),
             group(R.string.schema_group_appearance,
-                item("switch", "blurBackdrop", R.string.schema_blur, R.string.schema_blur_summary, "enabled")),
+                item("switch", "blurBackdrop", R.string.schema_blur, R.string.schema_blur_summary, "enabled"),
+                item("switch", "gradientBackground", R.string.schema_gradient, R.string.schema_gradient_summary, "enabled", "blurBackdrop"),
+                item("choice", "gradientStyle", R.string.schema_gradient_style, null, "enabled", "blurBackdrop", "gradientBackground") {
+                    putStringArrayList("choices", arrayListOf(c.getString(R.string.schema_gradient_regions),
+                        c.getString(R.string.schema_gradient_mesh)))
+                }),
             group(R.string.schema_group_lyrics,
                 item("switch", "lyricsBeside", R.string.schema_lyrics_beside, R.string.schema_lyrics_beside_summary, "enabled"),
                 // Which way the lyric opens beside the cover; greyed out until that switch is on.

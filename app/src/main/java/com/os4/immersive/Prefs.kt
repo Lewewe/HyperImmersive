@@ -34,6 +34,22 @@ object Prefs {
     fun setLyricsStyle(c: Context, style: Int) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         .edit().putInt(LYRICS_STYLE, style.coerceIn(0, 1)).apply()
 
+    private const val GRADIENT = "gradient_background"
+
+    /** HMC-E's moving artwork colours over the backdrop (GradientBackdrop). Off by default. */
+    fun gradient(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(GRADIENT, false)
+
+    fun setGradient(c: Context, on: Boolean) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        .edit().putBoolean(GRADIENT, on).apply()
+
+    private const val GRADIENT_STYLE = "gradient_style"
+
+    /** 0 HMC-E's Gradient (three soft regions), 1 its Mesh gradient. */
+    fun gradientStyle(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt(GRADIENT_STYLE, 0)
+
+    fun setGradientStyle(c: Context, style: Int) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        .edit().putInt(GRADIENT_STYLE, style.coerceIn(0, 1)).apply()
+
     private const val XIL = "xil"
 
     /** Xiaomi Immersive Lyrics: StandBy's lyric in Xiaomi's rear-screen look (LyricsFlow). Off by default. */
