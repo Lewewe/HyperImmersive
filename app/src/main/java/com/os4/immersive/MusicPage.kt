@@ -286,9 +286,8 @@ class MusicPage(private val context: android.content.Context, private val dens: 
     private var hdrOn = false
 
     /**
-     * The window can go above white while the lyric is open with the HDR highlight on.
-     * shortcut: armed for as long as the lyric is open, not only around a glowing word as
-     * LyricWindow does; arm it per word if HDR's dimming of the rest ever shows.
+     * The window can go above white only around a glowing word ([LyricsFlow.hdrWanted]), as
+     * LyricWindow arms it, so the rest of the time StandBy is plain SDR.
      */
     private fun hdrWindow(on: Boolean) {
         if (on == hdrOn) return
@@ -296,7 +295,7 @@ class MusicPage(private val context: android.content.Context, private val dens: 
         hdrOn = on
         win.colorMode = if (on) android.content.pm.ActivityInfo.COLOR_MODE_HDR
             else android.content.pm.ActivityInfo.COLOR_MODE_DEFAULT
-        win.setDesiredHdrHeadroom(if (on) LyricsFlow.HDR_HEADROOM else 0f)
+        win.setDesiredHdrHeadroom(if (on) LyricsFlow.HDR_HEADROOM else 1f)
     }
 
     /**
@@ -313,7 +312,7 @@ class MusicPage(private val context: android.content.Context, private val dens: 
         flow.backdropArt = Prefs.blurBackdrop(context)
         flow.xil = Prefs.xil(context)
         flow.hdr = Prefs.hdr(context)
-        hdrWindow(flow.hdr && lyricsWanted)
+        hdrWindow(flow.hdr && lyricsOn && lyricsWanted && flow.hdrWanted)
         c.save()
         c.translate(0f, bandTop)
         drawBand(c, w, band, enter)

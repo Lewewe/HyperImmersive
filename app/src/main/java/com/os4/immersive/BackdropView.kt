@@ -164,7 +164,7 @@ class BackdropView(context: Context) : View(context) {
         val now = android.os.SystemClock.uptimeMillis()
         val on = Prefs.gradient(context) && cur != null
         if (on || gradient != null) {
-            val g = gradient ?: GradientBackdrop().also { gradient = it }
+            val g = gradient ?: GradientBackdrop().also { gradient = it; GradientBackdrop.shown = it }
             val idle = burnIn > 0f
             if (g.draw(c, pageW, pageH, MediaArt.art, on, now, !idle, Prefs.gradientStyle(context))) {
                 if (g.transitioning) postInvalidateOnAnimation()

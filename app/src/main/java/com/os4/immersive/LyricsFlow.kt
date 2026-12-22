@@ -68,6 +68,9 @@ class LyricsFlow(private val dens: Float) {
     /** Xiaomi Immersive Lyrics and the HDR highlight, as StandBy's settings have them (Prefs). */
     var xil = false
     var hdr = false
+    /** A word glows above white now or within [HDR_ARM_MS]: the window needs its HDR headroom. */
+    var hdrWanted = false
+        private set
     /** Per line: offset from its place, speed, emphasis, scale, blur, and when it may move. */
     private var y = FloatArray(0)
     private var v = FloatArray(0)
@@ -146,6 +149,7 @@ class LyricsFlow(private val dens: Float) {
             glassNode.beginRecording().also { it.translate(-gx, -top) }
         } else c
         hdrPass = false
+        hdrWanted = hdr && !idle && lines.indices.any { emph[it] > 0.01f && glowSoon(lines[it], pos) }
         for (i in lines.indices) {
             // Springs: offsets run down to 0 once each line's turn comes.
             if (idle) { y[i] = 0f; v[i] = 0f }
@@ -254,6 +258,7 @@ class LyricsFlow(private val dens: Float) {
 
     private val glassNode = android.graphics.RenderNode("lyricGlass")
     private var glassKey: List<Any?> = emptyList()
+    private var glassSrc: android.graphics.Bitmap? = null
     private var glassEffect: android.graphics.RenderEffect? = null
     // On the 17 Pro dodge clips channels above 28/255: the backdrop's midtones (~40) come down to
     // Xiaomi's (~11) first, as HyperRear and LyricGlass's B9000000 do.
@@ -275,10 +280,15 @@ class LyricsFlow(private val dens: Float) {
         if (page.isEmpty || w < 1f || h < 1f) return null
         val src = (if (backdropArt && MediaArt.shown) HmcBackdrop.bitmap ?: MediaArt.art else null)
             ?.takeIf { !it.isRecycled && it.width > 0 && it.height > 0 }
+        // The moving cover colours over it: their uniforms change every frame, so no caching then.
+        // shortcut: the glass follows them only while the lyric redraws (any word or line moving), not
+        // at the backdrop's 30 frames; redraw it with the backdrop if a still line shows the lag.
+        val grad = GradientBackdrop.shown?.colourShader
         val key = listOf(src, page.left, page.top, page.right, page.bottom, x, y)
-        if (key == glassKey && glassEffect != null) return glassEffect
+        if (grad == null && key == glassKey && glassEffect != null) return glassEffect
+        if (src !== glassSrc) { glassSrc = src; coverRgb = src?.let { coverColour(it) } ?: 0 }
         glassKey = key
-        val scene = if (src == null) android.graphics.RenderEffect.createShaderEffect(
+        val picture = if (src == null) android.graphics.RenderEffect.createShaderEffect(
             LinearGradient(0f, 0f, 1f, 0f, Color.BLACK, Color.BLACK, Shader.TileMode.CLAMP))
         else {
             val s = maxOf(page.width() / src.width, page.height() / src.height)
@@ -288,6 +298,10 @@ class LyricsFlow(private val dens: Float) {
             android.graphics.RenderEffect.createBitmapEffect(src, null,
                 android.graphics.Rect(dl.toInt(), dt.toInt(), (dl + dw).toInt(), (dt + dh).toInt()))
         }
+        // The gradient is drawn in the page's coordinates, from its top left.
+        val scene = if (grad == null) picture else android.graphics.RenderEffect.createBlendModeEffect(picture,
+            android.graphics.RenderEffect.createOffsetEffect(page.left - x, page.top - y,
+                android.graphics.RenderEffect.createShaderEffect(grad)), android.graphics.BlendMode.SRC_OVER)
         // A 110px MIUI blur measures about 50px sigma, Android's 86 (HyperRear).
         val blurred = android.graphics.RenderEffect.createBlurEffect(86f, 86f, scene, Shader.TileMode.CLAMP)
         val lit = android.graphics.RenderEffect.createColorFilterEffect(overWhite,
@@ -296,7 +310,6 @@ class LyricsFlow(private val dens: Float) {
         // The material only where the glyphs are, by their alpha (view blur mode 3).
         glassEffect = android.graphics.RenderEffect.createBlendModeEffect(
             android.graphics.RenderEffect.createOffsetEffect(0f, 0f), lit, android.graphics.BlendMode.SRC_IN)
-        coverRgb = src?.let { coverColour(it) } ?: 0
         return glassEffect
     }
 
@@ -343,6 +356,18 @@ class LyricsFlow(private val dens: Float) {
         val v = Color.HSVToColor(hsv)
         return Color.pack(Color.red(v) / 255f * gain, Color.green(v) / 255f * gain, Color.blue(v) / 255f * gain,
             alpha.coerceIn(0f, 1f), EXTENDED)
+    }
+
+    /** LyricView.wantsHdr: one of [line]'s words glows above white now, or is about to. */
+    private fun glowSoon(line: HmcLyrics.Line, pos: Long): Boolean {
+        if (!line.timed) return false
+        val st = line.sylStart!!; val en = line.sylEnd!!
+        for (k in st.indices) {
+            val dur = en[k] - st[k]
+            val tail = if (dur >= GLOW_MIN_MS) GLOW_TAIL_MS else HDR_SHORT_TAIL_MS
+            if (dur >= HDR_WORD_MIN_MS && pos >= st[k] - HDR_ARM_MS && pos < en[k] + tail) return true
+        }
+        return false
     }
 
     /** LyricView.glowGain: how far above white a word is drawn for its glow and length. */
@@ -650,6 +675,8 @@ class LyricsFlow(private val dens: Float) {
         private const val GLOW_SWELL = 0.045f
         private const val HDR_GAIN = 3f
         private const val HDR_WORD_MIN_MS = 320
+        /** The window goes HDR this long before a glow starts, so it is ready for it. */
+        private const val HDR_ARM_MS = 250
         private const val HDR_SHORT_GAIN = 1.65f
         private const val HDR_SHORT_TAIL_MS = 340
         private const val HDR_SHORT_GLOW = 0.72f

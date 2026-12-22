@@ -18,7 +18,12 @@ import kotlin.math.sin
 
 /** HMC-E's CoverGlow/WallpaperGlow regions and motion, rendered by Skia instead of borrowing OEM GL state. */
 internal class GradientBackdrop {
-    private val shader = runCatching { RuntimeShader(SHADER) }
+    companion object Live {
+        /** The one StandBy's backdrop draws, for XIL's glass to reflect (LyricsFlow.material). */
+        var shown: GradientBackdrop? = null
+    }
+
+    private val shader = runCatching { RuntimeShader(Src.SHADER) }
         .onFailure { Log.w("HyperImmersive", "Gradient shader unavailable; keeping the artwork backdrop", it) }.getOrNull()
     val colourShader get() = shader?.takeIf { level > 0f }
     private val paint = Paint().apply { shader = this@GradientBackdrop.shader }
@@ -145,7 +150,7 @@ internal class GradientBackdrop {
 
     private fun wave(period: Double, offset: Double) = sin(2 * PI * ((phase / period) % 1) + offset).toFloat()
 
-    private companion object {
+    private object Src {
         // WallpaperGlow's eased, premultiplied region compositing and sub-level dithering.
         const val SHADER = """
             uniform float uLevel;
