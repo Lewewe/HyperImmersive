@@ -23,7 +23,7 @@
 | | |
 | --- | --- |
 | 🌙 **StandBy** | Inspired by iOS StandBy, it comes up over the lock screen when you charge the phone lying horizontally |
-| 📟 **Tablets** *(alpha)* | A true landscape StandBy that fills the screen. It never opens by itself: tap the HyperImmersive button HMC-E puts on the lock screen's media card, and the X under the status ring takes you back out |
+| 📟 **Tablets** *(alpha)* | A true landscape StandBy that fills the screen. It never opens by itself: tap the HyperImmersive button HMC-E puts on the lock screen's media player, and the X under the status ring takes you back out |
 | 🧩 **Widgets** | Clocks, a calendar and more, arranged in pages and stacks you can edit right on the screen |
 | 🎵 **Music page** | See the music you're playing with cover art and playback controls, plus lyrics and a visualizer powered by HMC-E |
 | 🖼️ **Artwork background** | The current song's cover, blurred, sits behind everything |
