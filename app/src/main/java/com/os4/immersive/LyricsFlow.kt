@@ -29,11 +29,13 @@ import kotlin.math.sqrt
  *   little as it is sung and a held note glowing (LyricView.drawOriginalSyllables).
  * - Gentle lyric flow (RapidLyricGroups): up to [GROUP_MAX] lines in quick succession stand still
  *   as one block, centred, and stay lit while only the highlight moves through them.
- * - Xiaomi Immersive Lyrics ([HmcLyrics.Look.xil], LyricView's xiaomi() branches): weight 520,
+ * - Xiaomi Immersive Lyrics ([xil], LyricView's xiaomi() branches): weight 520,
  *   one spring for every move with the rows below setting off [XIL_ROW_MS] apart, emphasis and
  *   depth on a critically damped spring, no dimming or shrinking of the other lines, and the
  *   glyphs cut out of Xiaomi's lyric glass ([material]).
- * shortcut: no alive word effects beyond breathing, HDR, interlude dots or duet staging; add
+ * - HDR highlight ([hdr], LyricView.glowGain/hdrColor): a sung word of [HDR_WORD_MIN_MS] or more
+ *   goes above white, a held note most; under XIL in the cover's colour, drawn over the glass.
+ * shortcut: no alive word effects beyond breathing, interlude dots or duet staging; add
  * them from LyricView.
  */
 class LyricsFlow(private val dens: Float) {
@@ -63,6 +65,9 @@ class LyricsFlow(private val dens: Float) {
     val page = android.graphics.RectF()
     /** Whether StandBy's backdrop shows the art at all (Prefs.blurBackdrop), or is black. */
     var backdropArt = true
+    /** Xiaomi Immersive Lyrics and the HDR highlight, as StandBy's settings have them (Prefs). */
+    var xil = false
+    var hdr = false
     /** Per line: offset from its place, speed, emphasis, scale, blur, and when it may move. */
     private var y = FloatArray(0)
     private var v = FloatArray(0)
@@ -96,7 +101,6 @@ class LyricsFlow(private val dens: Float) {
         val w = (right - left).toInt()
         val look = HmcLyrics.look
         val size = look.sizeSp * dens
-        val xil = look.xil
         if (builtFor != HmcLyrics.version || builtW != w || builtSize != size || builtXil != xil) build(lines, w, size)
         val now = SystemClock.uptimeMillis()
         val dt = if (lastFrame == 0L) 0f else ((now - lastFrame) / 1000f).coerceIn(0f, 0.05f)
@@ -134,9 +138,14 @@ class LyricsFlow(private val dens: Float) {
         var moving = false
         c.save()
         c.clipRect(left - gap, top, right + gap, bottom)
-        // XIL: the glyphs are drawn into a layer and the glass painted through them.
-        val glass = if (xil) material() else null
-        if (glass != null) c.saveLayer(left - gap, top, right + gap, bottom, null)
+        // XIL: the glyphs are recorded into one node and the glass drawn through them ([material]).
+        val gx = left - gap
+        val glass = if (xil && c.isHardwareAccelerated) material(gx, top, right + gap - gx, bottom - top) else null
+        val out = if (glass != null) {
+            glassNode.setPosition(0, 0, (right + gap - gx).toInt(), (bottom - top).toInt())
+            glassNode.beginRecording().also { it.translate(-gx, -top) }
+        } else c
+        hdrPass = false
         for (i in lines.indices) {
             // Springs: offsets run down to 0 once each line's turn comes.
             if (idle) { y[i] = 0f; v[i] = 0f }
@@ -169,13 +178,13 @@ class LyricsFlow(private val dens: Float) {
             if (a <= 0.004f) continue
             // Out of focus as a layer: a mask filter on hardware-drawn text flickered frame to frame.
             val bpx = blur[i] * dens
-            val layered = bpx >= 0.5f && c.isHardwareAccelerated
+            val layered = bpx >= 0.5f && out.isHardwareAccelerated
             val pad = 3f * bpx
             val node = if (layered) nodeFor(i) else null
             val lc = if (node != null) {
                 node.setPosition(0, 0, (right - left + 2 * pad).toInt(), (lh + 2 * pad).toInt())
                 node.beginRecording().also { it.translate(pad, pad) }
-            } else c.also { it.save(); it.translate(left, ly) }
+            } else out.also { it.save(); it.translate(left, ly) }
             val fill = if (!idle && lines[i].timed && (e == 1f || emph[i] > 0.01f)) fillAt(lines[i], pos) else Float.NaN
             val breathe = breathing(look.aliveFx, i == focus, lines[i], pos, if (fill.isNaN()) 0f else fill)
             if (breathe != 1f) moving = true
@@ -204,58 +213,144 @@ class LyricsFlow(private val dens: Float) {
             if (node != null) {
                 node.endRecording()
                 node.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(bpx, bpx, Shader.TileMode.DECAL))
-                c.save()
-                c.translate(left - pad, ly - pad)
-                c.drawRenderNode(node)
-                c.restore()
-            } else c.restore()
+                out.save()
+                out.translate(left - pad, ly - pad)
+                out.drawRenderNode(node)
+                out.restore()
+            } else out.restore()
         }
         paint.shader = null
         if (glass != null) {
-            c.drawRect(left - gap, top, right + gap, bottom, glass)
+            glassNode.endRecording()
+            glassNode.setRenderEffect(glass)
+            c.save()
+            c.translate(gx, top)
+            c.drawRenderNode(glassNode)
             c.restore()
+            // The HDR highlight goes over the glass, which would take its colour (LyricHdrOverlay).
+            if (hdr) {
+                hdrPass = true
+                for (i in lines.indices) {
+                    if (emph[i] <= 0.01f || !lines[i].timed) continue
+                    val ly = tops[i] - scrolled + y[i]
+                    if (ly > bottom || ly + heights[i] < top) continue
+                    val a = alpha * (1f - BLUR_ALPHA_PER_DP * blur[i]).coerceAtLeast(0.2f)
+                    val l = layouts[i]
+                    val breathe = breathing(look.aliveFx, i == focus, lines[i], pos, fillAt(lines[i], pos))
+                    val px = if (look.align == 1) l.width / 2f
+                        else if ((look.align == 2) != lines[i].opposite) l.width.toFloat() else 0f
+                    c.save()
+                    c.translate(left, ly)
+                    c.scale(scale[i] * breathe, scale[i] * breathe, px, heights[i] / 2f)
+                    drawFilled(c, l, lines[i], pos, fillAt(lines[i], pos), a, INACTIVE + (1f - INACTIVE) * lit[i], emph[i], size)
+                    c.restore()
+                }
+                hdrPass = false
+            }
         }
         c.restore()
         return moving
     }
 
-    private val glassPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply { blendMode = android.graphics.BlendMode.SRC_IN }
-    private var glassFrom: android.graphics.Bitmap? = null
-    private var glassBitmap: android.graphics.Bitmap? = null
-    private val glassMatrix = android.graphics.Matrix()
+    private val glassNode = android.graphics.RenderNode("lyricGlass")
+    private var glassKey: List<Any?> = emptyList()
+    private var glassEffect: android.graphics.RenderEffect? = null
+    // On the 17 Pro dodge clips channels above 28/255: the backdrop's midtones (~40) come down to
+    // Xiaomi's (~11) first, as HyperRear and LyricGlass's B9000000 do.
+    private val exposure = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply {
+        val k = 11f / 40f
+        setScale(k, k, k, 1f)
+    })
+    private val dodge = android.graphics.BlendModeColorFilter(0xcce3e3e3.toInt(), android.graphics.BlendMode.COLOR_DODGE)
+    private val overWhite = android.graphics.BlendModeColorFilter(0x80ffffff.toInt(), android.graphics.BlendMode.SRC_OVER)
 
     /**
-     * Xiaomi's lyric glass (LyricGlass, the rear screen template's lyric_layer): what is behind,
-     * blurred 110, brought down to Xiaomi's level, colour-dodged with CCE3E3E3 and then 80FFFFFF
-     * over it. Taken here from StandBy's backdrop picture, centre-cropped to [page] as
-     * BackdropView draws it; over a black backdrop it is the plain grey that gives.
-     * shortcut: the blur is a downscale, not the window's real background blur; use a View with
-     * setMiViewBlurMode if the lyric ever gets a View of its own.
+     * Xiaomi's lyric glass (LyricGlass, the rear screen template's lyric_layer, as HyperRear's
+     * XiaomiLyricsView draws it): what is behind - StandBy's backdrop picture, centre-cropped to
+     * [page] as BackdropView draws it - blurred 110, brought down, colour-dodged with CCE3E3E3,
+     * 80FFFFFF over it, and cut by the glyphs. Over a black backdrop it is the plain grey that
+     * gives. For a node at ([x], [y]) of [w] x [h] in the canvas.
      */
-    private fun material(): Paint? {
-        if (page.isEmpty) return null
-        val src = if (backdropArt && MediaArt.shown) HmcBackdrop.bitmap ?: MediaArt.art else null
-        if (src !== glassFrom || glassBitmap == null) {
-            glassFrom = src
-            val gw = GLASS_PX
-            val gh = if (src == null) 1 else (GLASS_PX * src.height / src.width.coerceAtLeast(1)).coerceAtLeast(1)
-            val b = android.graphics.Bitmap.createBitmap(gw, gh, android.graphics.Bitmap.Config.ARGB_8888)
-            val gc = Canvas(b)
-            gc.drawColor(Color.BLACK)
-            if (src != null && !src.isRecycled) gc.drawBitmap(src, null, android.graphics.Rect(0, 0, gw, gh),
-                Paint(Paint.FILTER_BITMAP_FLAG))
-            gc.drawColor(0xb9000000.toInt())
-            gc.drawColor(0xcce3e3e3.toInt(), android.graphics.BlendMode.COLOR_DODGE)
-            gc.drawColor(0x80ffffff.toInt())
-            glassBitmap = b
-            glassPaint.shader = android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    private fun material(x: Float, y: Float, w: Float, h: Float): android.graphics.RenderEffect? {
+        if (page.isEmpty || w < 1f || h < 1f) return null
+        val src = (if (backdropArt && MediaArt.shown) HmcBackdrop.bitmap ?: MediaArt.art else null)
+            ?.takeIf { !it.isRecycled && it.width > 0 && it.height > 0 }
+        val key = listOf(src, page.left, page.top, page.right, page.bottom, x, y)
+        if (key == glassKey && glassEffect != null) return glassEffect
+        glassKey = key
+        val scene = if (src == null) android.graphics.RenderEffect.createShaderEffect(
+            LinearGradient(0f, 0f, 1f, 0f, Color.BLACK, Color.BLACK, Shader.TileMode.CLAMP))
+        else {
+            val s = maxOf(page.width() / src.width, page.height() / src.height)
+            val dw = src.width * s; val dh = src.height * s
+            val dl = page.left + (page.width() - dw) / 2f - x
+            val dt = page.top + (page.height() - dh) / 2f - y
+            android.graphics.RenderEffect.createBitmapEffect(src, null,
+                android.graphics.Rect(dl.toInt(), dt.toInt(), (dl + dw).toInt(), (dt + dh).toInt()))
         }
-        val b = glassBitmap!!
-        val s = maxOf(page.width() / b.width, page.height() / b.height)
-        glassMatrix.setScale(s, s)
-        glassMatrix.postTranslate(page.left + (page.width() - b.width * s) / 2f, page.top + (page.height() - b.height * s) / 2f)
-        glassPaint.shader.setLocalMatrix(glassMatrix)
-        return glassPaint
+        // A 110px MIUI blur measures about 50px sigma, Android's 86 (HyperRear).
+        val blurred = android.graphics.RenderEffect.createBlurEffect(86f, 86f, scene, Shader.TileMode.CLAMP)
+        val lit = android.graphics.RenderEffect.createColorFilterEffect(overWhite,
+            android.graphics.RenderEffect.createColorFilterEffect(dodge,
+                android.graphics.RenderEffect.createColorFilterEffect(exposure, blurred)))
+        // The material only where the glyphs are, by their alpha (view blur mode 3).
+        glassEffect = android.graphics.RenderEffect.createBlendModeEffect(
+            android.graphics.RenderEffect.createOffsetEffect(0f, 0f), lit, android.graphics.BlendMode.SRC_IN)
+        coverRgb = src?.let { coverColour(it) } ?: 0
+        return glassEffect
+    }
+
+    /** The cover colour XIL's HDR highlight takes (CoverGlow.lyricHighlightColor), 0 for none. */
+    private var coverRgb = 0
+    private val hsv = FloatArray(3)
+
+    /**
+     * shortcut: the most colourful of the picture's 8x8 average cells, not HMC-E's palette order
+     * and its second hue; take CoverGlow's colours over the extension link if they ever differ.
+     */
+    private fun coverColour(b: android.graphics.Bitmap): Int {
+        val small = android.graphics.Bitmap.createScaledBitmap(b, 8, 8, true)
+        var best = 0; var bestS = 0f
+        for (yy in 0 until 8) for (xx in 0 until 8) {
+            val p = small.getPixel(xx, yy)
+            Color.colorToHSV(p, hsv)
+            if (hsv[1] >= 0.12f && hsv[2] >= 0.15f && hsv[1] > bestS) { bestS = hsv[1]; best = p and 0xffffff }
+        }
+        if (small !== b) small.recycle()
+        return best
+    }
+
+    /** Set while the highlight is drawn over XIL's glass: only the words above white are drawn. */
+    private var hdrPass = false
+    /** The row [drawFilled] is drawing: where its fill edge is (NaN: not this row), whether it is sung, its levels. */
+    private var rowX = Float.NaN
+    private var rowSung = false
+    private var rowFeather = 0f
+    private var rowLitA = 1f
+    private var rowDimA = 1f
+
+    /** White at [gain] times SDR white, or under XIL the cover's colour kept near the glass's pastel (LyricView.hdrColor). */
+    private fun hdrColor(alpha: Float, gain: Float): Long {
+        val rgb = coverRgb
+        if (!xil || gain <= 1.001f || rgb == 0) return Color.pack(gain, gain, gain, alpha.coerceIn(0f, 1f), EXTENDED)
+        Color.colorToHSV(rgb, hsv)
+        if (hsv[1] < 0.06f) return Color.pack(gain, gain, gain, alpha.coerceIn(0f, 1f), EXTENDED)
+        val sat = min(0.55f, hsv[1] * 0.7f + 0.04f)
+        // The lowest channel stays well under white, so the gain keeps the hue.
+        val floor = 1f - 0.78f / maxOf(1f, gain)
+        hsv[1] = min(0.85f, maxOf(sat, floor))
+        hsv[2] = 1f
+        val v = Color.HSVToColor(hsv)
+        return Color.pack(Color.red(v) / 255f * gain, Color.green(v) / 255f * gain, Color.blue(v) / 255f * gain,
+            alpha.coerceIn(0f, 1f), EXTENDED)
+    }
+
+    /** LyricView.glowGain: how far above white a word is drawn for its glow and length. */
+    private fun glowGain(glow: Float, dur: Int): Float {
+        val held = if (xil) XIL_HDR_GAIN else HDR_GAIN
+        val short = if (xil) XIL_HDR_SHORT_GAIN else HDR_SHORT_GAIN
+        val t = ((dur - HDR_WORD_MIN_MS) / maxOf(1, GLOW_MIN_MS - HDR_WORD_MIN_MS).toFloat()).coerceIn(0f, 1f)
+        return 1f + (short + (held - short) * t - 1f) * glow.coerceIn(0f, 1f)
     }
 
     private fun build(lines: List<HmcLyrics.Line>, w: Int, size: Float) {
@@ -264,8 +359,8 @@ class LyricsFlow(private val dens: Float) {
         builtSize = size
         val look = HmcLyrics.look
         paint.textSize = size
-        builtXil = look.xil
-        paint.typeface = Typeface.create(Typeface.DEFAULT, if (look.xil) XIL_WEIGHT else look.weight, false)
+        builtXil = xil
+        paint.typeface = Typeface.create(Typeface.DEFAULT, if (xil) XIL_WEIGHT else look.weight, false)
         subPaint.textSize = size * TRANS_SP / TEXT_SP
         fun lay(text: String, tp: TextPaint, opposite: Boolean): StaticLayout {
             val right = look.align == 2 != opposite
@@ -328,7 +423,7 @@ class LyricsFlow(private val dens: Float) {
     private fun switchAt(lines: List<HmcLyrics.Line>, i: Int): Long {
         // In a quick group only the highlight advances, exactly when the next line is sung.
         if (grouped(i) || grouped(i - 1)) return lines[i].start.toLong()
-        val early = lines[i].start - if (HmcLyrics.look.xil) XIL_LEAD_MS else LEAD_MS
+        val early = lines[i].start - if (xil) XIL_LEAD_MS else LEAD_MS
         return if (i == 0) early else minOf(lines[i].start.toLong(), maxOf(early, lines[i - 1].end.toLong()))
     }
 
@@ -343,7 +438,6 @@ class LyricsFlow(private val dens: Float) {
         scrolled = to
         if (old < 0) return
         val seek = next < old || next - old > 2
-        val xil = HmcLyrics.look.xil
         if (seek) { k = K_SEEK; damp = C_SEEK } else if (xil) { k = K_XIL; damp = C_XIL } else {
             val iv = (lines[next].start - lines[old].start).coerceIn(IV_MIN, IV_MAX)
             k = K_MAX - (K_MAX - K_MIN) * (iv - IV_MIN) / (IV_MAX - IV_MIN).toFloat()
@@ -390,7 +484,12 @@ class LyricsFlow(private val dens: Float) {
         val frac = chars - ci
         val fillRow = l.getLineForOffset(ci)
         paint.alpha = 255
+        rowLitA = a * bright
+        rowDimA = a * INACTIVE
+        rowFeather = feather
         for (r in 0 until l.lineCount) {
+            rowX = Float.NaN
+            rowSung = r < fillRow
             paint.shader = null
             paint.color = when {
                 r < fillRow -> lit
@@ -403,6 +502,7 @@ class LyricsFlow(private val dens: Float) {
                 // already on the row below, and its x would pull the fill back across this one.
                 val x1 = if (ci + 1 < l.getLineEnd(r)) l.getPrimaryHorizontal(ci + 1) else l.getLineRight(r)
                 val x = x0 + (x1 - x0) * frac
+                rowX = x
                 paint.shader = LinearGradient(x - feather, 0f, x + feather, 0f, lit, dim, Shader.TileMode.CLAMP)
             }
             drawSyllables(c, l, line, r, pos, e, a)
@@ -426,27 +526,50 @@ class LyricsFlow(private val dens: Float) {
             val rise = if (pos <= s) 0f else ((pos - s).toFloat() / maxOf(dur, LIFT_MIN_MS)).coerceIn(0f, 1f)
             val lift = LIFT_DP * dens * e * (1f - (1f - rise) * (1f - rise))
             var glow = 0f
-            if (dur >= GLOW_MIN_MS && pos > s) {
+            var gain = 1f
+            if (hdr) {
+                // HDR: shorter words lift too, gentler and back sooner (LyricView.drawOriginalSyllables).
+                if (dur >= HDR_WORD_MIN_MS && pos > s) {
+                    val tail = if (dur >= GLOW_MIN_MS) GLOW_TAIL_MS else HDR_SHORT_TAIL_MS
+                    val h = e * (if (pos < end) ((pos - s) / (dur * 0.3f)).coerceIn(0f, 1f)
+                        else 1f - ((pos - end).toFloat() / tail).coerceIn(0f, 1f))
+                    glow = if (dur >= GLOW_MIN_MS) h else h * HDR_SHORT_GLOW
+                    gain = glowGain(h, dur)
+                }
+            } else if (dur >= GLOW_MIN_MS && pos > s) {
                 glow = if (pos < end) ((pos - s) / (dur * 0.3f)).coerceIn(0f, 1f)
                     else 1f - ((pos - end).toFloat() / GLOW_TAIL_MS).coerceIn(0f, 1f)
                 glow *= e
             }
+            drawn = cEnd
+            if (hdrPass && (glow <= 0.01f || gain <= 1.001f)) continue
             val x0 = l.getPrimaryHorizontal(cs)
             if (glow > 0.01f) {
                 val x1 = if (cEnd < re) l.getPrimaryHorizontal(cEnd) else l.getLineRight(r)
                 c.save()
                 val swell = 1f + GLOW_SWELL * glow
                 c.scale(swell, swell, (x0 + x1) / 2f, baseline)
-                paint.setShadowLayer(GLOW_DP * dens * glow, 0f, 0f,
+                if (hdr) paint.setShadowLayer(GLOW_DP * dens * glow, 0f, 0f, hdrColor(GLOW_ALPHA * glow * a, gain))
+                else paint.setShadowLayer(GLOW_DP * dens * glow, 0f, 0f,
                     Color.argb((255 * GLOW_ALPHA * glow * a).toInt(), 255, 255, 255))
+                // Above white: its sung part through the row's edge, or all of it once the row is sung.
+                val rowShader = paint.shader
+                val rowColor = paint.colorLong
+                if (gain > 1.001f) {
+                    val hi = hdrColor(rowLitA, gain)
+                    if (!rowX.isNaN()) paint.shader = LinearGradient(rowX - rowFeather, 0f, rowX + rowFeather, 0f,
+                        hi, Color.pack(1f, 1f, 1f, rowDimA.coerceIn(0f, 1f)), Shader.TileMode.CLAMP)
+                    else if (rowSung) paint.setColor(hi)
+                }
                 c.drawTextRun(text, cs, cEnd, rs, re, x0, baseline - lift, false, paint)
+                paint.shader = rowShader
+                paint.setColor(rowColor)
                 paint.clearShadowLayer()
                 c.restore()
             } else c.drawTextRun(text, cs, cEnd, rs, re, x0, baseline - lift, false, paint)
-            drawn = cEnd
         }
         // Text past the last timed syllable, if the timing stops short of the row's end.
-        if (drawn < re) c.drawTextRun(text, drawn, re, rs, re, l.getPrimaryHorizontal(drawn), baseline, false, paint)
+        if (drawn < re && !hdrPass) c.drawTextRun(text, drawn, re, rs, re, l.getPrimaryHorizontal(drawn), baseline, false, paint)
     }
 
     /**
@@ -525,6 +648,16 @@ class LyricsFlow(private val dens: Float) {
         private const val GLOW_DP = 9f
         private const val GLOW_ALPHA = 0.55f
         private const val GLOW_SWELL = 0.045f
+        private const val HDR_GAIN = 3f
+        private const val HDR_WORD_MIN_MS = 320
+        private const val HDR_SHORT_GAIN = 1.65f
+        private const val HDR_SHORT_TAIL_MS = 340
+        private const val HDR_SHORT_GLOW = 0.72f
+        private const val XIL_HDR_GAIN = 2.2f
+        private const val XIL_HDR_SHORT_GAIN = 1.8f
+        /** The window's HDR headroom (LyricWindow.HDR_HEADROOM), above the strongest gain. */
+        const val HDR_HEADROOM = 3f
+        private val EXTENDED = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.EXTENDED_SRGB)
         // LyricView's Xiaomi Immersive Lyrics values (and LyricStyle.hyper()'s weight).
         private const val XIL_WEIGHT = 520
         private const val XIL_LEAD_MS = 100L
@@ -532,8 +665,6 @@ class LyricsFlow(private val dens: Float) {
         private const val K_XIL = 194.96f
         private const val C_XIL = 22.34f
         private const val W_XIL_LIGHT = (2 * Math.PI / 0.3).toFloat()
-        /** The glass's width in pixels: small enough that upscaling it blurs it like the window's 110 blur. */
-        private const val GLASS_PX = 24
         // RapidLyricGroups' values.
         private const val GROUP_QUICK_MS = 1200L
         private const val GROUP_MAX = 4

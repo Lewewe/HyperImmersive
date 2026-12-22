@@ -21,7 +21,7 @@ import android.util.Log
  * Extensions page reads and sets it through [call] (as it does HyperCanvas). Only HMC-E, signed
  * like this app, is answered.
  * - `query`: its state, see [state]; also starts the watcher if it should be running.
- * - `configure`: any of `enabled` (the watcher), `blurBackdrop`, `idleSeconds`, `offSeconds`; returns the state.
+ * - `configure`: any of `enabled` (the watcher), `blurBackdrop`, `xil`, `hdr`, `idleSeconds`, `offSeconds`; returns the state.
  * - `preview`: StandBy now, whatever the phone is doing.
  * - `schema`: the settings page HMC-E draws, see [Schema]; `locale` in the extras picks its language.
  */
@@ -44,6 +44,8 @@ class Bridge : ContentProvider() {
                 if (e.containsKey("blurBackdrop")) Prefs.setBlurBackdrop(c, e.getBoolean("blurBackdrop"))
                 if (e.containsKey("lyricsBeside")) Prefs.setLyricsBeside(c, e.getBoolean("lyricsBeside"))
                 if (e.containsKey("lyricsStyle")) Prefs.setLyricsStyle(c, e.getInt("lyricsStyle"))
+                if (e.containsKey("xil")) Prefs.setXil(c, e.getBoolean("xil"))
+                if (e.containsKey("hdr")) Prefs.setHdr(c, e.getBoolean("hdr"))
                 if (e.containsKey("idleSeconds")) Prefs.setIdleSeconds(c, e.getInt("idleSeconds"))
                 if (e.containsKey("offSeconds")) Prefs.setOffSeconds(c, e.getInt("offSeconds"))
                 if (e.containsKey("enabled")) {
@@ -93,6 +95,8 @@ class Bridge : ContentProvider() {
         putBoolean("blurBackdrop", Prefs.blurBackdrop(c))
         putBoolean("lyricsBeside", Prefs.lyricsBeside(c))
         putInt("lyricsStyle", Prefs.lyricsStyle(c))
+        putBoolean("xil", Prefs.xil(c))
+        putBoolean("hdr", Prefs.hdr(c))
         putInt("idleSeconds", Prefs.idleSeconds(c))
         putInt("offSeconds", Prefs.offSeconds(c))
         putBoolean("notificationAccess", c.getSystemService(NotificationManager::class.java)

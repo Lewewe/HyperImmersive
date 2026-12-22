@@ -83,6 +83,10 @@
     <string name="schema_lyrics_style">Lyrics style</string>
     <string name="schema_lyrics_style_thumb">Cover into the button</string>
     <string name="schema_lyrics_style_column">Lyrics in the column</string>
+    <string name="schema_xil">Xiaomi Immersive Lyrics</string>
+    <string name="schema_xil_summary">The lyrics take the look of Xiaomi\'s rear screen: MiSans 520, and words cut out of a glass that reflects the colours behind them</string>
+    <string name="schema_hdr">HDR highlight</string>
+    <string name="schema_hdr_summary">Sung words glow brighter than white on an HDR screen, longer notes more. Only for lyrics with word timing</string>
     <string name="schema_idle">Rest after</string>
     <string name="schema_idle_summary">With no touch for this long, StandBy dims and lowers its refresh rate (10 sec to 60 min, 0 is never)</string>
     <string name="schema_off">Turn off after</string>

@@ -283,6 +283,22 @@ class MusicPage(private val context: android.content.Context, private val dens: 
         }
     }
 
+    private var hdrOn = false
+
+    /**
+     * The window can go above white while the lyric is open with the HDR highlight on.
+     * shortcut: armed for as long as the lyric is open, not only around a glowing word as
+     * LyricWindow does; arm it per word if HDR's dimming of the rest ever shows.
+     */
+    private fun hdrWindow(on: Boolean) {
+        if (on == hdrOn) return
+        val win = (context as? android.app.Activity)?.window ?: return
+        hdrOn = on
+        win.colorMode = if (on) android.content.pm.ActivityInfo.COLOR_MODE_HDR
+            else android.content.pm.ActivityInfo.COLOR_MODE_DEFAULT
+        win.setDesiredHdrHeadroom(if (on) LyricsFlow.HDR_HEADROOM else 0f)
+    }
+
     /**
      * @param enter the page's share of StandBy's entrance (0..1)
      */
@@ -295,6 +311,9 @@ class MusicPage(private val context: android.content.Context, private val dens: 
         // The backdrop fills the whole page, in the band's coordinates: XIL's glass samples it there.
         flow.page.set(0f, -bandTop, w, h - bandTop)
         flow.backdropArt = Prefs.blurBackdrop(context)
+        flow.xil = Prefs.xil(context)
+        flow.hdr = Prefs.hdr(context)
+        hdrWindow(flow.hdr && lyricsWanted)
         c.save()
         c.translate(0f, bandTop)
         drawBand(c, w, band, enter)

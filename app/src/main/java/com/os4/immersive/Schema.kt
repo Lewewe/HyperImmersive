@@ -50,7 +50,9 @@ internal object Schema {
                 item("choice", "lyricsStyle", R.string.schema_lyrics_style, null, "enabled", "lyricsBeside") {
                     putStringArrayList("choices", arrayListOf(c.getString(R.string.schema_lyrics_style_thumb),
                         c.getString(R.string.schema_lyrics_style_column)))
-                }),
+                },
+                item("switch", "xil", R.string.schema_xil, R.string.schema_xil_summary, "enabled"),
+                item("switch", "hdr", R.string.schema_hdr, R.string.schema_hdr_summary, "enabled")),
             group(R.string.schema_group_timing,
                 time("idleSeconds", R.string.schema_idle, R.string.schema_idle_summary, 3600),
                 time("offSeconds", R.string.schema_off, R.string.schema_off_summary, 86_400)),

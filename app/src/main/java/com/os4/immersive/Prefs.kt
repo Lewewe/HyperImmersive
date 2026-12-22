@@ -34,6 +34,22 @@ object Prefs {
     fun setLyricsStyle(c: Context, style: Int) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         .edit().putInt(LYRICS_STYLE, style.coerceIn(0, 1)).apply()
 
+    private const val XIL = "xil"
+
+    /** Xiaomi Immersive Lyrics: StandBy's lyric in Xiaomi's rear-screen look (LyricsFlow). Off by default. */
+    fun xil(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(XIL, false)
+
+    fun setXil(c: Context, on: Boolean) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        .edit().putBoolean(XIL, on).apply()
+
+    private const val HDR = "hdr"
+
+    /** HDR highlight: sung words go brighter than white. Off by default. */
+    fun hdr(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(HDR, false)
+
+    fun setHdr(c: Context, on: Boolean) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        .edit().putBoolean(HDR, on).apply()
+
     private const val IDLE_SECONDS = "idle_seconds"
 
     /** How long without a touch before StandBy goes idle, as HMC-E's Extensions page set it; 0 is never. */
