@@ -20,7 +20,8 @@ import android.util.Log
  * HyperImmersive has no screen of its own: it is an extension of HyperMusicCover-Enhanced, whose
  * Extensions page reads and sets it through [call] (as it does HyperCanvas). Only HMC-E, signed
  * like this app, is answered.
- * - `query`: its state, see [state]; also starts the watcher if it should be running.
+ * - `query`: its state, see [state]; also starts the watcher if it should be running. Its
+ *   `stage` ("Alpha", "Beta", or none for a stable release) is the pill HMC-E shows by the name.
  * - `configure`: any of `enabled` (the watcher), `blurBackdrop`, `gradientBackground`, `gradientStyle`, `xil`, `hdr`, `idleSeconds`, `offSeconds`; returns the state.
  * - `preview`: StandBy now, whatever the phone is doing.
  * - `schema`: the settings page HMC-E draws, see [Schema]; `locale` in the extras picks its language.
@@ -89,9 +90,9 @@ class Bridge : ContentProvider() {
         putString("scopeState", scopeState)
         putBoolean("scopesGranted", scopeState == "ready")
         hookActive(c)?.let { putBoolean("hookActive", it) }
-        putString("version", runCatching {
-            c.packageManager.getPackageInfo(c.packageName, 0).versionName
-        }.getOrNull())
+        val version = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull()
+        putString("version", version)
+        stage(version)?.let { putString("stage", it) }
         putBoolean("enabled", Prefs.enabled(c))
         putBoolean("watching", StandbyService.running)
         putBoolean("blurBackdrop", Prefs.blurBackdrop(c))
@@ -140,6 +141,10 @@ class Bridge : ContentProvider() {
     override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
 
     companion object {
+        /** The release stage in the version name's suffix: "0.4.0-beta" is "Beta". */
+        internal fun stage(version: String?): String? = version?.substringAfter('-', "")
+            ?.takeIf { it.isNotEmpty() }?.replaceFirstChar { it.uppercase() }
+
         private val HOSTS = setOf("com.yzc26623.HyperMusicCoverEnhanced", "top.yzc26623.HMCEnhanced")
         private const val MANAGE_EXTENSION = "com.yzc26623.HyperImmersive.permission.MANAGE_EXTENSION"
         private const val PREVIEW_ANCHOR_MS = 200L

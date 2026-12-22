@@ -40,4 +40,12 @@ class LyricsAndPrefsTest {
         assertEquals(emptyList<Int>(), Prefs.parseStack(""))
         assertEquals(emptyList<Int>(), Prefs.parseStack(null))
     }
+
+    @Test
+    fun stageComesFromTheVersionSuffix() {
+        assertEquals("Beta", Bridge.stage("0.4.0-beta"))
+        assertEquals("Alpha", Bridge.stage("0.3.0-alpha"))
+        assertEquals(null, Bridge.stage("1.0.0"))
+        assertEquals(null, Bridge.stage(null))
+    }
 }
