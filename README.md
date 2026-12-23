@@ -53,7 +53,7 @@ You'll need Android SDK 37. Sign the APK with the key HyperMusicCover-Enhanced u
 
 ## Status
 
-Alpha. It's been tested on a Xiaomi 17 Pro and, for tablets, a OnePlus Pad 2, so other devices may behave differently.
+Beta. It's been tested on a Xiaomi 17 Pro and, for tablets, a OnePlus Pad 2, so other devices may behave differently.
 
 ## Credits
 
