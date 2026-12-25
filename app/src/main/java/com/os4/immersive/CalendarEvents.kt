@@ -36,7 +36,7 @@ object CalendarEvents {
             while (q.moveToNext()) {
                 val begin = q.getLong(1)
                 val end = q.getLong(2)
-                val title = q.getString(0).orEmpty().ifBlank { "(No title)" }
+                val title = q.getString(0).orEmpty().ifBlank { c.getString(R.string.calendar_no_title) }
                 if (q.getInt(3) == 1) {
                     val first = Instant.ofEpochMilli(begin).atOffset(ZoneOffset.UTC).toLocalDate()
                     val last = Instant.ofEpochMilli(end).atOffset(ZoneOffset.UTC).toLocalDate()
