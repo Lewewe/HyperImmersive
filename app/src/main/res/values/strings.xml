@@ -100,4 +100,6 @@
     <string name="schema_group_appearance">Appearance</string>
     <string name="schema_group_lyrics">Lyrics</string>
     <string name="schema_group_timing">Timing</string>
+    <string name="calendar_no_title">(No title)</string>
+    <string name="media_listener_label">HyperImmersive artwork</string>
 </resources>
