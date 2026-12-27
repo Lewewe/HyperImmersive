@@ -65,7 +65,7 @@
         <service
             android:name=".MediaListener"
             android:exported="true"
-            android:label="HyperImmersive artwork"
+            android:label="@string/media_listener_label"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

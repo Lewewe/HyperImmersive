@@ -99,4 +99,6 @@
     <string name="schema_group_appearance">外观</string>
     <string name="schema_group_lyrics">歌词</string>
     <string name="schema_group_timing">时间</string>
+    <string name="calendar_no_title">（无标题）</string>
+    <string name="media_listener_label">HyperImmersive 封面</string>
 </resources>
