@@ -27,6 +27,8 @@
 | 🧩 **Widgets** | Clocks, a calendar and more, arranged in pages and stacks you can edit right on the screen |
 | 🎵 **Music page** | See the music you're playing with cover art and playback controls, plus lyrics and a visualizer powered by HMC-E |
 | 🖼️ **Artwork background** | The current song's cover, blurred, sits behind everything |
+| 🌈 **Moving gradient** | Just like HMC-E, Gradient or Mesh Gradient colors from the cover art drift behind StandBy, adding a sense of vitality |
+| ✨ **Xiaomi Immersive Lyrics** | Based on the lyrics mode of the Xiaomi rear screen, with MiSans lyrics and HDR highlight on supported screens |
 | 🔋 **Status at a glance** | Battery, Wi-Fi and signal fold into one small glyph, keeping the screen clean |
 | 🛌 **Rest & sleep** | Dims when nobody touches it for a while, and can then turn the screen off |
 | 🚫 **No system gestures** | LSPosed keeps the system bars and edge swipes from getting in the way |
