@@ -32,6 +32,8 @@
         android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
+        <!-- The pill HMC-E shows for this extension: alpha, beta or stable. -->
+        <meta-data android:name="hmce_stage" android:value="beta" />
         <!-- HyperMusicCover-Enhanced's Extensions page; callers are checked in Bridge. -->
         <provider
             android:name=".Bridge"
